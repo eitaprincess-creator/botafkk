@@ -1,5 +1,4 @@
 import {
-  ActivityType,
   Client,
   Events,
   GatewayIntentBits,
@@ -25,7 +24,6 @@ const allowedStatuses = new Set(["online", "idle", "dnd", "invisible"]);
 const defaultStatus = allowedStatuses.has(process.env.AFK_STATUS)
   ? process.env.AFK_STATUS
   : "idle";
-const defaultMessage = process.env.AFK_MESSAGE?.trim() || "AFK";
 
 const client = new Client({
   intents: [
@@ -36,14 +34,12 @@ const client = new Client({
   ],
 });
 
-function setAfkPresence(user, status, message) {
-  const safeStatus = allowedStatuses.has(status) ? status : defaultStatus;
-  const safeMessage = message?.trim() || defaultMessage;
+function setIdlePresence(user) {
   user.setPresence({
-    status: safeStatus,
-    activities: [{ name: safeMessage, type: ActivityType.Playing }],
+    status: defaultStatus,
+    activities: [],
   });
-  return { status: safeStatus, message: safeMessage };
+  return defaultStatus;
 }
 
 function getVoiceChannelForMember(message) {
@@ -79,8 +75,8 @@ async function joinVoice(message, channel) {
 client.once(Events.ClientReady, async (readyClient) => {
   console.log(`AFK bot logged in as ${readyClient.user.tag}`);
 
-  const initial = setAfkPresence(readyClient.user, defaultStatus, defaultMessage);
-  console.log(`Presence set: ${initial.status} | Playing ${initial.message}`);
+  const status = setIdlePresence(readyClient.user);
+  console.log(`Presence set: ${status} with no activity`);
   console.log("Text command ready: !jol (join your voice channel and set AFK)");
   console.log("The bot is now AFK. Keep this process running to stay online.");
 });
@@ -90,7 +86,7 @@ client.on(Events.MessageCreate, async (message) => {
   if (message.content.trim().toLowerCase() !== "!jol") return;
 
   try {
-    setAfkPresence(client.user, defaultStatus, defaultMessage);
+    setIdlePresence(client.user);
 
     const target = getVoiceChannelForMember(message);
     if (target.error) {

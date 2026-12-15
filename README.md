@@ -1,6 +1,6 @@
 # Discord AFK Bot
 
-A small Discord bot that stays online with an AFK (idle) presence. Type `!jol` in any text channel and it will join the voice channel you are in.
+A small Discord bot that stays online with an idle/AFK presence and no activity text. Type `!jol` in any text channel and it will join the voice channel you are in.
 
 ## Setup
 
@@ -16,7 +16,10 @@ A small Discord bot that stays online with an AFK (idle) presence. Type `!jol` i
 
      ```env
      DISCORD_TOKEN=your_real_bot_token_here
+     AFK_STATUS=idle
      ```
+
+   - The bot shows **no activity** (no "Playing AFK").
 
 3. **Install dependencies** (already installed if this folder was just set up)
 
@@ -40,7 +43,7 @@ When it connects, you'll see something like:
 
 ```text
 AFK bot logged in as YourBot#1234
-Presence set: idle | Playing AFK
+Presence set: idle with no activity
 Text command ready: !jol (join your voice channel and set AFK)
 The bot is now AFK. Keep this process running to stay online.
 ```
@@ -51,7 +54,7 @@ Keep the terminal/window open. If you close it, the bot goes offline.
 
 - `!jol` — makes the bot join the voice channel you are currently in and sets its AFK presence. The `!jol` message is deleted automatically after the bot joins, so no confirmation appears in chat. If you are not in a voice channel or joining fails, you get a short error message.
 
-The AFK message and status come from `.env` (`AFK_MESSAGE`, `AFK_STATUS`) so the command stays simple — just `!jol`.
+The AFK status comes from `.env` (`AFK_STATUS`) so the command stays simple — just `!jol`.
 
 ## Notes
 
